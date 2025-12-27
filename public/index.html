@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Remote Control Panel</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-left">
+                <h1><i class="fas fa-desktop"></i> Remote Control Panel</h1>
+                <div class="status">
+                    <span id="statusDot" class="status-dot"></span>
+                    <span id="connectionStatusText">Disconnected</span>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="server-info">
+                    <span id="currentTargetName">No Target Selected</span>
+                    <span id="onlineCount" class="badge">0</span> online
+                </div>
+                <button id="refreshTargets" class="btn"><i class="fas fa-sync-alt"></i> Refresh</button>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <!-- Левая колонка: цели -->
+            <div class="sidebar">
+                <div class="section">
+                    <h2><i class="fas fa-list"></i> Connected Systems</h2>
+                    <div class="controls">
+                        <button id="autoRefresh" class="btn small">Auto Refresh: OFF</button>
+                    </div>
+                    <div id="targetsList" class="targets-list">
+                        <div class="empty-state">
+                            <i class="fas fa-desktop"></i>
+                            <p>No systems connected</p>
+                        </div>
+                    </div>
+                    <div class="stats">
+                        <div class="stat">
+                            <span class="stat-label">Total:</span>
+                            <span id="totalCount" class="stat-value">0</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-label">Online:</span>
+                            <span id="onlineCount2" class="stat-value green">0</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-label">Offline:</span>
+                            <span id="offlineCount" class="stat-value red">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Информация о цели -->
+                <div class="section">
+                    <h2><i class="fas fa-info-circle"></i> Target Info</h2>
+                    <div id="targetInfo" class="info-grid">
+                        <div class="empty-state">
+                            <i class="fas fa-desktop"></i>
+                            <p>No target selected</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Центральная колонка: экран -->
+            <div class="main-panel">
+                <div class="screen-section">
+                    <div class="screen-header">
+                        <h2><i class="fas fa-video"></i> Screen Stream</h2>
+                        <div class="screen-controls">
+                            <div class="quality-select">
+                                <label>Quality:</label>
+                                <select id="qualitySelect">
+                                    <option value="30">Low (30%)</option>
+                                    <option value="50" selected>Medium (50%)</option>
+                                    <option value="70">High (70%)</option>
+                                    <option value="90">Ultra (90%)</option>
+                                </select>
+                            </div>
+                            <button id="startStream" class="btn"><i class="fas fa-play"></i> Start Stream</button>
+                            <button id="stopStream" class="btn danger" disabled><i class="fas fa-stop"></i> Stop</button>
+                            <button id="fullscreenBtn" class="btn"><i class="fas fa-expand"></i></button>
+                            <button id="screenshotBtn" class="btn"><i class="fas fa-camera"></i></button>
+                        </div>
+                    </div>
+                    
+                    <div class="screen-viewer">
+                        <div id="screenOverlay" class="screen-overlay">
+                            <i class="fas fa-desktop"></i>
+                            <h3>No Stream Active</h3>
+                            <p>Select a target and start streaming</p>
+                        </div>
+                        <canvas id="screenCanvas"></canvas>
+                    </div>
+                    
+                    <div class="screen-stats">
+                        <div class="stat">
+                            <span class="stat-label">Status:</span>
+                            <span id="streamingStatus" class="stat-value">No</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-label">FPS:</span>
+                            <span id="fpsValue" class="stat-value">0</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-label">Latency:</span>
+                            <span id="latencyValue" class="stat-value">0ms</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-label">Resolution:</span>
+                            <span id="resolutionInfo" class="stat-value">0x0</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-label">Last Update:</span>
+                            <span id="lastUpdate" class="stat-value">Never</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Панель управления -->
+                <div class="control-tabs">
+                    <div class="tab-buttons">
+                        <button class="tab-btn active" data-tab="mouse"><i class="fas fa-mouse-pointer"></i> Mouse</button>
+                        <button class="tab-btn" data-tab="keyboard"><i class="fas fa-keyboard"></i> Keyboard</button>
+                        <button class="tab-btn" data-tab="system"><i class="fas fa-cogs"></i> System</button>
+                        <button class="tab-btn" data-tab="files"><i class="fas fa-folder"></i> Files</button>
+                    </div>
+
+                    <div class="tab-content">
+                        <!-- Мышь -->
+                        <div id="mouse-tab" class="tab-pane active">
+                            <div class="mouse-controls">
+                                <div class="mouse-buttons">
+                                    <button class="mouse-btn" data-action="click" data-button="left">
+                                        <i class="fas fa-mouse-pointer"></i> Left Click
+                                    </button>
+                                    <button class="mouse-btn" data-action="click" data-button="right">
+                                        <i class="fas fa-mouse-pointer"></i> Right Click
+                                    </button>
+                                    <button class="mouse-btn" data-action="doubleclick">
+                                        <i class="fas fa-mouse-pointer"></i> Double Click
+                                    </button>
+                                    <button class="mouse-btn" data-action="drag">
+                                        <i class="fas fa-arrows-alt"></i> Drag Mode
+                                    </button>
+                                </div>
+                                <div class="scroll-controls">
+                                    <button class="scroll-btn" data-action="scroll" data-direction="up">
+                                        <i class="fas fa-chevron-up"></i> Scroll Up
+                                    </button>
+                                    <button class="scroll-btn" data-action="scroll" data-direction="down">
+                                        <i class="fas fa-chevron-down"></i> Scroll Down
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Клавиатура -->
+                        <div id="keyboard-tab" class="tab-pane">
+                            <div class="keyboard-controls">
+                                <div class="keyboard-input">
+                                    <input type="text" id="keyboardInput" placeholder="Type text to send...">
+                                    <button id="sendTextBtn" class="btn">Send Text</button>
+                                </div>
+                                <div class="special-keys">
+                                    <button class="key-btn" data-key="enter"><i class="fas fa-arrow-right"></i> Enter</button>
+                                    <button class="key-btn" data-key="tab"><i class="fas fa-arrow-right"></i> Tab</button>
+                                    <button class="key-btn" data-key="escape"><i class="fas fa-times"></i> Esc</button>
+                                    <button class="key-btn" data-key="backspace"><i class="fas fa-backspace"></i> Backspace</button>
+                                    <button class="key-btn" data-key="win"><i class="fab fa-windows"></i> Win</button>
+                                    <button class="key-btn" data-key="alt"><i class="fas fa-window-maximize"></i> Alt</button>
+                                    <button class="key-btn" data-key="ctrl">Ctrl</button>
+                                    <button class="key-btn" data-key="shift">Shift</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Система -->
+                        <div id="system-tab" class="tab-pane">
+                            <div class="system-controls">
+                                <div class="system-buttons">
+                                    <button class="sys-btn" data-command="lock"><i class="fas fa-lock"></i> Lock PC</button>
+                                    <button class="sys-btn" data-command="logoff"><i class="fas fa-sign-out-alt"></i> Log Off</button>
+                                    <button class="sys-btn" data-command="restart"><i class="fas fa-redo"></i> Restart</button>
+                                    <button class="sys-btn" data-command="shutdown"><i class="fas fa-power-off"></i> Shutdown</button>
+                                    <button class="sys-btn" data-command="sleep"><i class="fas fa-moon"></i> Sleep</button>
+                                    <button class="sys-btn" data-command="mute"><i class="fas fa-volume-mute"></i> Mute</button>
+                                    <button class="sys-btn" data-command="volume_up"><i class="fas fa-volume-up"></i> Vol+</button>
+                                    <button class="sys-btn" data-command="volume_down"><i class="fas fa-volume-down"></i> Vol-</button>
+                                    <button class="sys-btn" data-command="cmd"><i class="fas fa-terminal"></i> CMD</button>
+                                    <button class="sys-btn" data-command="powershell"><i class="fas fa-terminal"></i> PowerShell</button>
+                                    <button class="sys-btn" data-command="taskmgr"><i class="fas fa-tasks"></i> Task Manager</button>
+                                    <button class="sys-btn" data-command="explorer"><i class="fas fa-folder-open"></i> Explorer</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Файлы -->
+                        <div id="files-tab" class="tab-pane">
+                            <div class="file-controls">
+                                <div class="file-path">
+                                    <input type="text" id="filePath" placeholder="C:\" value="C:\">
+                                    <button id="goPath" class="btn">Go</button>
+                                </div>
+                                <div class="file-actions">
+                                    <button id="browseFiles" class="btn"><i class="fas fa-list"></i> Browse</button>
+                                    <button id="uploadFile" class="btn"><i class="fas fa-upload"></i> Upload</button>
+                                    <input type="file" id="fileInput" style="display: none;">
+                                    <button id="downloadFile" class="btn"><i class="fas fa-download"></i> Download</button>
+                                </div>
+                                <div id="fileList" class="file-list">
+                                    <div class="empty-state">
+                                        <i class="fas fa-folder-open"></i>
+                                        <p>No files loaded</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Уведомления -->
+        <div id="notificationContainer" class="notification-container"></div>
+
+        <!-- Модальное окно -->
+        <div id="confirmModal" class="modal">
+            <div class="modal-content">
+                <h3 id="modalTitle">Confirm Action</h3>
+                <p id="modalMessage">Are you sure?</p>
+                <div class="modal-actions">
+                    <button id="modalConfirm" class="btn danger">Confirm</button>
+                    <button id="modalCancel" class="btn">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="main.js"></script>
+</body>
+</html>
